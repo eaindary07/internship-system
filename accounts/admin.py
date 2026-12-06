@@ -11,3 +11,13 @@ class CustomUserAdmin(UserAdmin):
 
 
 admin.site.register(CustomUser, CustomUserAdmin)
+
+from .models import InternshipRequest
+
+
+class InternshipRequestAdmin(admin.ModelAdmin):
+    list_display = ('student', 'company_name', 'position', 'status', 'created_at')
+    list_filter = ('status',)
+
+
+admin.site.register(InternshipRequest, InternshipRequestAdmin)

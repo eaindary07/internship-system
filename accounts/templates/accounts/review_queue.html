@@ -1,0 +1,30 @@
+{% extends 'accounts/base.html' %}
+{% block title %}Review Queue{% endblock %}
+{% block content %}
+<h2>Review Queue</h2>
+<table class="table table-bordered bg-white">
+    <tr><th>Student</th><th>Company</th><th>Position</th><th>Status</th><th>Action</th></tr>
+    {% for r in requests_list %}
+    <tr>
+        <td>{{ r.student.username }} ({{ r.student.student_id|default:"-" }})</td>
+        <td>{{ r.company_name }}</td>
+        <td>{{ r.position }}</td>
+        <td>{{ r.get_status_display }}</td>
+        <td>
+            {% if r.status == 'pending' %}
+            <form method="POST" action="{% url 'review_action' r.pk 'approve' %}" class="d-inline">
+                {% csrf_token %}
+                <button class="btn btn-success btn-sm">Approve</button>
+            </form>
+            <form method="POST" action="{% url 'review_action' r.pk 'reject' %}" class="d-inline">
+                {% csrf_token %}
+                <button class="btn btn-danger btn-sm">Reject</button>
+            </form>
+            {% else %}-{% endif %}
+        </td>
+    </tr>
+    {% empty %}
+    <tr><td colspan="5" class="text-muted">No requests.</td></tr>
+    {% endfor %}
+</table>
+{% endblock %}

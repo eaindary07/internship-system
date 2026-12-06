@@ -1,18 +1,51 @@
-<!DOCTYPE html>
-<html>
-<head>
-    <title>Dashboard</title>
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
-</head>
-<body class="bg-light">
-<div class="container mt-5">
-    {% for message in messages %}
-    <div class="alert alert-success">{{ message }}</div>
-    {% endfor %}
-    <h2>Dashboard</h2>
-    <p>Logged in as <strong>{{ user.username }}</strong></p>
-    <a href="{% url 'logout' %}" class="btn btn-outline-danger">Logout</a>
-    <a href="/lecturer/" class="btn btn-outline-primary">Lecturer Dashboard</a>
+{% extends 'accounts/base.html' %}
+{% block title %}Dashboard{% endblock %}
+{% block content %}
+<h2>Dashboard</h2>
+<p>Logged in as <strong>{{ user.username }}</strong> <span class="badge bg-secondary">{{ role }}</span></p>
+
+{% if role == 'Student' %}
+<div class="card mb-3">
+    <div class="card-header bg-primary text-white">My Requests ({{ my_count }})</div>
+    <ul class="list-group list-group-flush">
+        {% for r in my_requests %}
+        <li class="list-group-item d-flex justify-content-between">
+            <span>{{ r.company_name }} - {{ r.position }}</span>
+            <span class="badge bg-secondary">{{ r.get_status_display }}</span>
+        </li>
+        {% empty %}
+        <li class="list-group-item text-muted">No requests yet.</li>
+        {% endfor %}
+    </ul>
+    <div class="card-footer">
+        <a href="{% url 'request_create' %}" class="btn btn-primary btn-sm">New Request</a>
+        <a href="{% url 'my_requests' %}" class="btn btn-outline-primary btn-sm">View All</a>
+    </div>
 </div>
-</body>
-</html>
+
+{% elif role == 'Lecturer' %}
+<div class="card mb-3">
+    <div class="card-header bg-success text-white">Review Queue</div>
+    <div class="card-body">
+        <p class="fs-5">{{ pending_count }} pending request(s)</p>
+        <a href="{% url 'review_queue' %}" class="btn btn-success">Open Review Queue</a>
+        <a href="{% url 'lecturer_dashboard' %}" class="btn btn-outline-success">Lecturer Page</a>
+    </div>
+</div>
+
+{% elif role == 'Admin' %}
+<div class="card mb-3">
+    <div class="card-header bg-danger text-white">User Controls</div>
+    <div class="card-body">
+        <p>{{ user_count }} user(s), {{ request_count }} request(s), {{ pending_count }} pending</p>
+        <a href="/admin/accounts/customuser/" class="btn btn-danger">Manage Users</a>
+        <a href="/admin/auth/group/" class="btn btn-outline-danger">Manage Groups</a>
+        <a href="/admin/accounts/internshiprequest/" class="btn btn-outline-danger">All Requests</a>
+        <a href="{% url 'review_queue' %}" class="btn btn-outline-secondary">Review Queue</a>
+    </div>
+</div>
+
+{% else %}
+<div class="alert alert-warning">No role assigned yet. Ask an administrator to add you to a group.</div>
+{% endif %}
+{% endblock %}

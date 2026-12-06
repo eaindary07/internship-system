@@ -1,0 +1,19 @@
+{% extends 'accounts/base.html' %}
+{% block title %}My Requests{% endblock %}
+{% block content %}
+<h2>My Internship Requests</h2>
+<a href="{% url 'request_create' %}" class="btn btn-primary mb-3">New Request</a>
+<table class="table table-bordered bg-white">
+    <tr><th>Company</th><th>Position</th><th>Status</th><th>Date</th></tr>
+    {% for r in requests_list %}
+    <tr>
+        <td>{{ r.company_name }}</td>
+        <td>{{ r.position }}</td>
+        <td>{{ r.get_status_display }}</td>
+        <td>{{ r.created_at|date:"d M Y" }}</td>
+    </tr>
+    {% empty %}
+    <tr><td colspan="4" class="text-muted">No requests yet.</td></tr>
+    {% endfor %}
+</table>
+{% endblock %}
